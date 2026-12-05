@@ -337,8 +337,8 @@ body.site-text-large :is(p, li, label, .lead-text, .box-desc, .action-text, .sce
 
 /* Let the feed own a scroll area and prevent flexbox from clipping headlines. */
 .right-sidebar { width: clamp(390px, 32vw, 470px); flex: 0 0 clamp(390px, 32vw, 470px); min-height: 0; }
-.news-ticker-wrapper { min-height: 0; flex: 1 1 0; }
-.news-feed-list { min-height: 0; max-height: none; align-content: start; overscroll-behavior: contain; }
+.news-ticker-wrapper { display: flex; flex-direction: column; min-height: 0; flex: 1 1 0; overflow: hidden; }
+.news-feed-list { height: 0; min-height: 0; max-height: none; flex: 1 1 0; overflow-x: hidden; overflow-y: auto; align-content: start; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .news-item { flex: 0 0 auto; width: 100%; overflow-wrap: anywhere; }
 .news-headline { font-size: 1rem; line-height: 1.5; }
 .news-desc { font-size: 0.86rem; line-height: 1.55; }
