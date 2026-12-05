@@ -210,7 +210,8 @@ body.site-text-large :is(p, li, label, .lead-text, .box-desc, .action-text, .sce
 
 .site-reading-tools {
     position: fixed;
-    right: max(16px, env(safe-area-inset-right));
+    left: max(16px, env(safe-area-inset-left));
+    right: auto;
     bottom: max(16px, env(safe-area-inset-bottom));
     z-index: 1500;
     color: var(--text-main, #172B3A);
@@ -273,11 +274,11 @@ body.site-text-large :is(p, li, label, .lead-text, .box-desc, .action-text, .sce
 
 #aiCarousel .carousel-card {
     height: auto;
-    aspect-ratio: 16 / 7;
+    aspect-ratio: 1360 / 768;
     border-radius: 20px;
     background: #132b3d;
 }
-#aiCarousel .bg-img { object-fit: cover !important; }
+#aiCarousel .bg-img { object-fit: contain !important; }
 .carousel-control {
     position: absolute;
     top: 50%;
@@ -328,12 +329,39 @@ body.site-text-large :is(p, li, label, .lead-text, .box-desc, .action-text, .sce
     .carousel-controls-bar { padding: 0.5rem; }
 }
 
+/* Keep the desktop carousel at the supplied image ratio so the full safety
+   scene remains visible instead of trimming its edges. */
+.dashboard-intro { min-height: 220px; display: flex; flex-direction: column; justify-content: center; }
+.dashboard-intro h1 { max-width: 18ch; }
+.ai-carousel-wrapper { min-width: 0; }
+
+/* Let the feed own a scroll area and prevent flexbox from clipping headlines. */
+.right-sidebar { width: clamp(390px, 32vw, 470px); flex: 0 0 clamp(390px, 32vw, 470px); min-height: 0; }
+.news-ticker-wrapper { min-height: 0; flex: 1 1 0; }
+.news-feed-list { min-height: 0; max-height: none; align-content: start; overscroll-behavior: contain; }
+.news-item { flex: 0 0 auto; width: 100%; overflow-wrap: anywhere; }
+.news-headline { font-size: 1rem; line-height: 1.5; }
+.news-desc { font-size: 0.86rem; line-height: 1.55; }
+.news-card-footer { gap: 0.6rem; flex-wrap: wrap; }
+.news-source { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 1100px) {
+    .layout-container { flex-direction: column; overflow-x: hidden; overflow-y: auto; }
+    .main-content { width: 100%; flex: 0 0 auto; height: auto; overflow: visible; }
+    .right-sidebar { width: 100%; flex: 0 0 auto; height: min(68vh, 680px); min-height: 440px; border-left: 0; border-top: 1px solid var(--border-light); }
+}
+
+@media (max-width: 480px) {
+    .right-sidebar { min-height: 420px; padding-inline: 4%; }
+    .news-item { padding: 0.9rem; }
+}
+
 @media (max-width: 768px) {
     .main-container, .page-container { width: 100%; margin-inline: 0; }
     .content-card, .card, .step-card, .step-box, .info-card, .warning-card,
     .scenario-box, .threat-card, .emergency-card, .topic-card, .box-card,
     .about-box, .topic-section, .article-section, .guide-card { border-radius: 15px; }
-    .site-reading-tools { right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+    .site-reading-tools { left: max(10px, env(safe-area-inset-left)); right: auto; bottom: max(10px, env(safe-area-inset-bottom)); }
     .site-reading-tools details { width: min(275px, calc(100vw - 20px)); }
     #aiCarousel .carousel-card { aspect-ratio: 16 / 9; }
     .grid-3, .grid-4, .grid-row.grid-3, .grid-row.grid-4, .risk-grid,
@@ -344,3 +372,4 @@ body.site-text-large :is(p, li, label, .lead-text, .box-desc, .action-text, .sce
     .carousel-control-next { right: 8px; }
     .carousel-controls-bar { padding: 0.5rem; }
 }
+
