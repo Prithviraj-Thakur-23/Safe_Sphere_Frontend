@@ -1,7 +1,16 @@
 // =========================================================
 // 1. GLOBAL THEME SYNC CONTROLLER
 // =========================================================
+const API_BASE_URL = 'https://safe-sphere-backend-v6sg.onrender.com';
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+}
+
 function changeTheme(themeName) {
+    if (!['navy', 'emerald', 'dark', 'purple'].includes(themeName)) themeName = 'navy';
     document.documentElement.setAttribute('data-theme', themeName);
     localStorage.setItem('safeSphereTheme', themeName);
     const dropdowns = document.querySelectorAll('.theme-dropdown');
@@ -13,7 +22,7 @@ function changeTheme(themeName) {
 // =========================================================
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Restore Theme
-    const savedTheme = localStorage.getItem('safeSphereTheme') || 'emerald';
+    const savedTheme = localStorage.getItem('safeSphereTheme') || 'navy';
     changeTheme(savedTheme);
 
     // 2. Restore Language UI Text
@@ -21,12 +30,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const langMap = { 'en': 'ENG', 'hi': 'HIN', 'mr': 'MAR' };
     const currentLangEl = document.getElementById('currentLang');
     if(currentLangEl) currentLangEl.innerText = langMap[savedLang] || savedLang.toUpperCase();
+    initGuideSearch();
 
     // Initialize other modules
-    if (document.getElementById('newsTickerTrack')) renderDailyCrimeNews();
+    if (document.getElementById('newsTickerTrack')) initSafetyNewsFeed();
     if (document.getElementById('feedbackForm')) initFeedbackSystem();
     if (typeof initFileUploadListeners === 'function') initFileUploadListeners();
 });
+
+function initGuideSearch() {
+    const search = document.getElementById('guideSearch');
+    const cards = [...document.querySelectorAll('.safety-category-card')];
+    const status = document.getElementById('guideSearchStatus');
+    if (!search || !cards.length) return;
+    search.addEventListener('input', () => {
+        const query = search.value.trim().toLocaleLowerCase();
+        let matches = 0;
+        cards.forEach(card => {
+            const searchable = `${card.dataset.search || ''} ${card.textContent}`.toLocaleLowerCase();
+            const isMatch = !query || searchable.includes(query);
+            card.hidden = !isMatch;
+            if (isMatch) matches++;
+        });
+        if (status) status.textContent = query && matches === 0 ? 'No category matched. Try another term.' : query ? `${matches} ${matches === 1 ? 'category' : 'categories'} found.` : '';
+    });
+}
 
 const langBtn = document.getElementById('langBtn');
 const langMenu = document.getElementById('langMenu');
@@ -89,6 +117,7 @@ const leftSidebar = document.getElementById('leftSidebar');
 const overlay = document.getElementById('mobileOverlay');
 
 function toggleSidebar() {
+    if (!leftSidebar) return;
     leftSidebar.classList.toggle('open');
     if (window.innerWidth <= 768) {
         if (leftSidebar.classList.contains('open')) {
@@ -104,7 +133,7 @@ function toggleSidebar() {
 window.addEventListener('resize', () => {
     if (window.innerWidth > 768) {
         if(overlay) overlay.classList.remove('show');
-        document.body.style.overflow = 'hidden'; 
+        document.body.style.overflow = '';
         if(leftSidebar) leftSidebar.classList.remove('open');
     } else if (leftSidebar && !leftSidebar.classList.contains('open')) {
         document.body.style.overflow = ''; 
@@ -118,33 +147,93 @@ const carouselTrack = document.getElementById('aiCarousel');
 const carouselCards = document.querySelectorAll('.carousel-card');
 let currentIndex = 0;
 let autoScrollInterval;
+const carouselPagination = document.getElementById('carouselPagination');
+const carouselAutoToggle = document.getElementById('carouselAutoToggle');
+const carouselReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let carouselPaused = carouselReducedMotion;
+let carouselUserStarted = false;
 
 function scrollToCurrentIndex() {
     if (!carouselCards.length) return;
     const cardWidth = carouselCards[0].clientWidth;
-    carouselTrack.scrollTo({ left: currentIndex * (cardWidth + 24), behavior: 'smooth' });
+    carouselTrack.scrollTo({ left: currentIndex * (cardWidth + 24), behavior: carouselReducedMotion ? 'auto' : 'smooth' });
+    updateCarouselControls();
+}
+
+function updateCarouselControls() {
+    if (!carouselPagination) return;
+    [...carouselPagination.children].forEach((dot, index) => {
+        dot.setAttribute('aria-current', index === currentIndex ? 'true' : 'false');
+    });
+}
+
+function moveCarouselTo(index) {
+    if (!carouselCards.length) return;
+    currentIndex = (index + carouselCards.length) % carouselCards.length;
+    scrollToCurrentIndex();
+}
+
+if (carouselPagination && carouselCards.length) {
+    carouselCards.forEach((_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot';
+        dot.setAttribute('aria-label', `Show safety image ${index + 1} of ${carouselCards.length}`);
+        dot.setAttribute('aria-current', index === 0 ? 'true' : 'false');
+        dot.addEventListener('click', () => moveCarouselTo(index));
+        carouselPagination.append(dot);
+    });
 }
 
 function startCarousel() {
+    clearInterval(autoScrollInterval);
+    if (carouselPaused || document.hidden || (carouselReducedMotion && !carouselUserStarted)) return;
     autoScrollInterval = setInterval(() => {
         if (!carouselCards.length) return;
-        currentIndex++;
-        if (currentIndex >= carouselCards.length) currentIndex = 0; 
-        scrollToCurrentIndex();
+        moveCarouselTo(currentIndex + 1);
     }, 4000);
 }
 
 if (carouselTrack) {
-    carouselTrack.addEventListener('mouseenter', () => { clearInterval(autoScrollInterval); carouselTrack.focus(); });
-    carouselTrack.addEventListener('mouseleave', () => { carouselTrack.blur(); startCarousel(); });
+    const carouselWrapper = carouselTrack.closest('.ai-carousel-wrapper');
+    const previousButton = document.getElementById('carouselPrevious');
+    const nextButton = document.getElementById('carouselNext');
+    previousButton?.addEventListener('click', () => moveCarouselTo(currentIndex - 1));
+    nextButton?.addEventListener('click', () => moveCarouselTo(currentIndex + 1));
+    carouselAutoToggle?.addEventListener('click', () => {
+        carouselPaused = !carouselPaused;
+        carouselUserStarted = !carouselPaused;
+        carouselAutoToggle.setAttribute('aria-pressed', String(!carouselPaused));
+        carouselAutoToggle.textContent = carouselPaused ? 'Play rotation' : 'Pause rotation';
+        if (carouselPaused) clearInterval(autoScrollInterval);
+        else startCarousel();
+    });
+    carouselWrapper?.addEventListener('mouseenter', () => { clearInterval(autoScrollInterval); });
+    carouselWrapper?.addEventListener('mouseleave', startCarousel);
+    carouselWrapper?.addEventListener('focusin', () => clearInterval(autoScrollInterval));
+    carouselWrapper?.addEventListener('focusout', event => {
+        if (!carouselWrapper.contains(event.relatedTarget)) startCarousel();
+    });
     carouselTrack.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') { e.preventDefault(); currentIndex++; if (currentIndex >= carouselCards.length) currentIndex = 0; scrollToCurrentIndex(); } 
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); currentIndex--; if (currentIndex < 0) currentIndex = carouselCards.length - 1; scrollToCurrentIndex(); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); moveCarouselTo(currentIndex + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); moveCarouselTo(currentIndex - 1); }
     });
     carouselTrack.addEventListener('touchstart', () => clearInterval(autoScrollInterval), {passive: true});
     carouselTrack.addEventListener('touchend', startCarousel, {passive: true});
+    carouselTrack.addEventListener('scroll', () => {
+        const cardWidth = carouselCards[0]?.clientWidth || 0;
+        if (!cardWidth) return;
+        currentIndex = Math.max(0, Math.min(carouselCards.length - 1, Math.round(carouselTrack.scrollLeft / (cardWidth + 24))));
+        updateCarouselControls();
+    }, { passive: true });
+    if (carouselAutoToggle) {
+        carouselAutoToggle.setAttribute('aria-pressed', String(!carouselPaused));
+        carouselAutoToggle.textContent = carouselPaused ? 'Play rotation' : 'Pause rotation';
+    }
     startCarousel();
 }
+
+document.addEventListener('visibilitychange', () => document.hidden ? clearInterval(autoScrollInterval) : startCarousel());
 
 // =========================================================
 // 5. MODAL POPUP LOGIC
@@ -164,10 +253,17 @@ window.addEventListener('click', (event) => { if (event.target === modal) closeM
 // 6. FULL-STACK THREAT SCANNER
 // =========================================================
 window.switchScanTab = function(tabId) {
-    document.querySelectorAll('.scan-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.scan-tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-pressed', 'false');
+    });
     document.querySelectorAll('.scan-body').forEach(b => b.style.display = 'none');
-    document.getElementById('tab-' + tabId).classList.add('active');
-    document.getElementById('body-' + tabId).style.display = 'block';
+    const selectedTab = document.getElementById('tab-' + tabId);
+    const selectedBody = document.getElementById('body-' + tabId);
+    if (!selectedTab || !selectedBody) return;
+    selectedTab.classList.add('active');
+    selectedTab.setAttribute('aria-pressed', 'true');
+    selectedBody.style.display = 'block';
     const resultBox = document.getElementById('scan-result-box');
     if(resultBox) resultBox.style.display = 'none'; 
 }
@@ -181,9 +277,12 @@ window.runScanner = async function() {
     const resultBox = document.getElementById('scan-result-box');
     const resultText = document.getElementById('scan-result-text');
 
+    if (!progress || !resultBox || !resultText) return;
+    const scanButton = document.querySelector('.scan-btn');
     progress.style.display = 'block';
     resultBox.style.display = 'none';
-    progressBar.style.width = '30%';
+    if (progressBar) progressBar.style.width = '30%';
+    if (scanButton) { scanButton.disabled = true; scanButton.setAttribute('aria-busy', 'true'); }
 
     try {
         if (activeTab === 'email') {
@@ -194,21 +293,22 @@ window.runScanner = async function() {
                 return;
             }
 
-            const response = await fetch('https://safe-sphere-backend-v6sg.onrender.com/api/scan-email', {
+            const response = await fetch(`${API_BASE_URL}/api/scan-email`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ emailText: emailText })
             });
-            
-            progressBar.style.width = '70%';
+            if (!response.ok) throw new Error(`Scan request failed (${response.status})`);
+            if (progressBar) progressBar.style.width = '70%';
             const report = await response.json();
+            if (!Number.isFinite(Number(report.score)) || typeof report.details !== 'string') throw new Error('Invalid scan response');
             
-            progressBar.style.width = '100%';
+            if (progressBar) progressBar.style.width = '100%';
             setTimeout(() => {
                 progress.style.display = 'none';
                 resultBox.style.display = 'block';
                 resultBox.style.borderLeftColor = report.score >= 40 ? "var(--accent-red)" : "var(--primary-blue)";
-                resultText.innerHTML = `<strong>Threat Score: ${report.score}% (${report.riskLevel} Risk)</strong><br><br><strong>Analysis:</strong><br>${report.details}`;
+                resultText.textContent = `Threat Score: ${report.score}% (${report.riskLevel || 'Unknown'} Risk)\n\nAnalysis:\n${report.details}`;
             }, 400);
 
         } else if (activeTab === 'media' || activeTab === 'voice') {
@@ -222,34 +322,47 @@ window.runScanner = async function() {
             const formData = new FormData();
             formData.append(activeTab === 'media' ? 'mediaFile' : 'voiceFile', fileInput.files[0]);
 
-            const response = await fetch(`https://safe-sphere-backend-v6sg.onrender.com/api/scan-${activeTab}`, {
+            const response = await fetch(`${API_BASE_URL}/api/scan-${activeTab}`, {
                 method: 'POST',
                 body: formData
             });
 
-            progressBar.style.width = '70%';
+            if (!response.ok) throw new Error(`Scan request failed (${response.status})`);
+            if (progressBar) progressBar.style.width = '70%';
             const report = await response.json();
+            if (!Number.isFinite(Number(report.score)) || typeof report.details !== 'string') throw new Error('Invalid scan response');
 
-            progressBar.style.width = '100%';
+            if (progressBar) progressBar.style.width = '100%';
             setTimeout(() => {
                 progress.style.display = 'none';
                 resultBox.style.display = 'block';
                 resultBox.style.borderLeftColor = report.score >= 40 ? "var(--accent-red)" : "var(--primary-blue)";
-                resultText.innerHTML = `<strong>AI Detection Score: ${report.score}% (${report.riskLevel})</strong><br><br><strong>Analysis:</strong><br>${report.details}`;
+                resultText.textContent = `AI Detection Score: ${report.score}% (${report.riskLevel || 'Unknown'})\n\nAnalysis:\n${report.details}`;
             }, 400);
         }
     } catch (error) {
         console.error("Scanner Error:", error);
         alert("Loading Error: Cannot connect to the AI analysis server at this moment.");
         progress.style.display = 'none';
+    } finally {
+        if (scanButton) { scanButton.disabled = false; scanButton.removeAttribute('aria-busy'); }
     }
 }
 
 function initFileUploadListeners() {
     document.querySelectorAll('.file-drop-area').forEach(area => {
-        area.addEventListener('click', () => {
+        area.setAttribute('role', 'button');
+        area.setAttribute('tabindex', '0');
+        area.addEventListener('click', (event) => {
             const fileInput = area.querySelector('input[type="file"]');
-            if(fileInput) fileInput.click();
+            if(fileInput && event.target !== fileInput) fileInput.click();
+        });
+        area.addEventListener('keydown', (event) => {
+            if (event.target === area && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                const fileInput = area.querySelector('input[type="file"]');
+                if (fileInput) fileInput.click();
+            }
         });
         
         const fileInput = area.querySelector('input[type="file"]');
@@ -257,7 +370,9 @@ function initFileUploadListeners() {
             fileInput.addEventListener('change', (e) => {
                 if(e.target.files[0]) {
                     const fileName = e.target.files[0].name;
-                    area.innerHTML = `<span style="font-size: 2rem;">📁</span><br><strong>Selected:</strong> ${fileName}`;
+                    const label = document.createElement('span');
+                    label.textContent = `📁 Selected: ${fileName}`;
+                    area.replaceChildren(label);
                     area.appendChild(e.target);
                 }
             });
@@ -266,87 +381,135 @@ function initFileUploadListeners() {
 }
 
 // =========================================================
-// 7. DYNAMIC DAILY CRIME & SAFETY NEWS ENGINE
+// 7. LIVE SAFETY NEWS FEED
 // =========================================================
-const CRIME_NEWS_MASTER_POOL = [
-    { branch: "Financial Safety", headline: "Elderly Citizen Duped of ₹42 Lakh in 'Digital Arrest' Threat", cause: "Victim panicked over fake police Skype call, violating rule to never transfer funds to verify innocence.", place: "Pune, MH", source: "The Times of India", link: "https://timesofindia.indiatimes.com/city/pune", defaultDayOffset: 0, time: "10:15 AM" },
-    { branch: "Cyber Security", headline: "Hospital Network Compromised by Ransomware via Unverified Invoice", cause: "Staff opened malicious invoice .exe email attachment, lacking basic email verification training.", place: "Bengaluru, KA", source: "CERT-In Advisory", link: "https://www.cert-in.org.in", defaultDayOffset: 0, time: "08:45 AM" },
-    { branch: "Women Safety", headline: "Cab Driver Diverts Route at Night; Passenger Triggers SOS Alert", cause: "Driver tried detouring unlit roads; passenger's active route sharing and SOS button prevented assault.", place: "Gurugram, HR", source: "The Indian Express", link: "https://indianexpress.com", defaultDayOffset: 1, time: "11:20 PM" },
-    { branch: "Digital Safety", headline: "Family Extorted ₹3 Lakh via AI Voice-Cloned Emergency Kidnap Scam", cause: "Transferred emergency funds immediately without calling the child's actual phone or asking family safe-word.", place: "New Delhi", source: "National Cyber Crime Portal", link: "https://cybercrime.gov.in", defaultDayOffset: 1, time: "04:10 PM" },
-    { branch: "Child Safety", headline: "Minor Duped into Stealing Parents' Card for Online Game Skins", cause: "Stranger on voice chat groomed child for OTPs; device lacked parental purchase authentication.", place: "Hyderabad, TS", source: "The Hindu", link: "https://www.thehindu.com", defaultDayOffset: 2, time: "02:30 PM" },
-    { branch: "Personal Safety", headline: "Commuter Mugged on Dark Walkway While Using Noise-Cancelling Earphones", cause: "Lack of auditory situational awareness allowed attacker to ambush from behind unnoticed.", place: "Mumbai, MH", source: "Mid-Day News", link: "https://www.mid-day.com", defaultDayOffset: 2, time: "09:40 PM" },
-    { branch: "Financial Safety", headline: "Fake Electricity Bill SMS Scams Drain ₹1.8 Lakh via Malware APK", cause: "Victim installed unknown APK sent via WhatsApp instead of paying directly on official utility portal.", place: "Ahmedabad, GJ", source: "PIB Fact Check", link: "https://pib.gov.in", defaultDayOffset: 3, time: "01:15 PM" }
-];
+const NEWS_REFRESH_INTERVAL_MS = 24 * 60 * 60 * 1000;
+let safetyNewsItems = [];
+let safetyNewsUpdatedAt = null;
+let safetyNewsFetchedAt = 0;
 
-function getOrInitNewsDatabase() {
-    const STORAGE_KEY = 'safeSphereCrimeNews_v2';
-    let storedNews = localStorage.getItem(STORAGE_KEY);
-    const now = Date.now();
-    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-
-    if (!storedNews) {
-        const seeded = CRIME_NEWS_MASTER_POOL.map((item, index) => ({
-            id: 'news_' + index + '_' + (now - item.defaultDayOffset * ONE_DAY_MS),
-            branch: item.branch, headline: item.headline, cause: item.cause, place: item.place, source: item.source, link: item.link, time: item.time,
-            timestamp: now - (item.defaultDayOffset * ONE_DAY_MS) + (index * 60000)
-        }));
-        storedNews = seeded;
-    } else {
-        try { storedNews = JSON.parse(storedNews); } catch (e) { storedNews = []; }
-    }
-
-    const THREE_DAYS_MS = 3 * ONE_DAY_MS;
-    let filteredNews = storedNews.filter(item => {
-        const ageMs = now - item.timestamp;
-        return ageMs >= 0 && ageMs <= THREE_DAYS_MS;
+function initSafetyNewsFeed() {
+    const categoryFilter = document.getElementById('newsCategoryFilter');
+    const searchInput = document.getElementById('newsSearch');
+    const refreshButton = document.getElementById('refreshNewsButton');
+    if (categoryFilter) categoryFilter.addEventListener('change', renderSafetyNewsItems);
+    if (searchInput) searchInput.addEventListener('input', renderSafetyNewsItems);
+    if (refreshButton) refreshButton.addEventListener('click', () => loadSafetyNews(true));
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && Date.now() - safetyNewsFetchedAt >= NEWS_REFRESH_INTERVAL_MS) loadSafetyNews(true);
     });
+    window.setInterval(() => loadSafetyNews(true), NEWS_REFRESH_INTERVAL_MS);
+    loadSafetyNews(true);
+}
 
-    if (filteredNews.length < 4) {
-        CRIME_NEWS_MASTER_POOL.slice(0, 5).forEach((poolItem, idx) => {
-            if (!filteredNews.some(n => n.headline === poolItem.headline)) {
-                filteredNews.push({
-                    id: 'news_replenish_' + now + '_' + idx,
-                    branch: poolItem.branch, headline: poolItem.headline, cause: poolItem.cause, place: poolItem.place, source: poolItem.source, link: poolItem.link, time: poolItem.time,
-                    timestamp: now - (idx * 16 * 3600 * 1000) 
-                });
-            }
-        });
+function isSafeNewsUrl(value) {
+    try {
+        const parsed = new URL(value);
+        return parsed.protocol === 'https:' ? parsed.href : null;
+    } catch (_) {
+        return null;
     }
-
-    filteredNews.sort((a, b) => b.timestamp - a.timestamp);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(filteredNews));
-    return filteredNews;
 }
 
-function formatNewsAge(timestamp, timeStr) {
-    const diffDays = Math.floor((Date.now() - timestamp) / (1000 * 60 * 60 * 24));
-    if (diffDays === 0) return `Today, ${timeStr}`;
-    if (diffDays === 1) return `Yesterday, ${timeStr}`;
-    return `${diffDays} days ago, ${timeStr}`;
-}
-
-function renderDailyCrimeNews() {
+async function loadSafetyNews(forceRefresh = false) {
     const track = document.getElementById('newsTickerTrack');
+    const status = document.getElementById('newsFeedStatus');
     const dateStamp = document.getElementById('newsDateStamp');
+    const refreshButton = document.getElementById('refreshNewsButton');
+    if (!track || (!forceRefresh && Date.now() - safetyNewsFetchedAt < NEWS_REFRESH_INTERVAL_MS)) return;
+
+    if (status) status.textContent = 'Loading recent safety news…';
+    if (refreshButton) { refreshButton.disabled = true; refreshButton.setAttribute('aria-busy', 'true'); }
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/news`, { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) throw new Error(`News service returned ${response.status}`);
+        const payload = await response.json();
+        if (!payload || !Array.isArray(payload.items)) throw new Error('News response is missing its items list');
+        const freshSince = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        safetyNewsItems = payload.items.filter(item => {
+            const publishedTime = Date.parse(item?.publishedAt);
+            return item && typeof item.title === 'string' && item.title.trim() &&
+                typeof item.publisher === 'string' && item.publisher.trim() &&
+                typeof item.category === 'string' && Number.isFinite(publishedTime) &&
+                publishedTime >= freshSince && publishedTime <= Date.now() + 24 * 60 * 60 * 1000 &&
+                isSafeNewsUrl(item.sourceUrl);
+        }).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0, 40);
+        safetyNewsUpdatedAt = payload.updatedAt ? new Date(payload.updatedAt) : new Date();
+        safetyNewsFetchedAt = Date.now();
+        if (Number.isNaN(safetyNewsUpdatedAt.getTime())) safetyNewsUpdatedAt = new Date();
+        if (dateStamp) dateStamp.textContent = `Updated ${safetyNewsUpdatedAt.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}`;
+        renderSafetyNewsItems();
+    } catch (error) {
+        console.error('Failed to load safety news:', error);
+        safetyNewsItems = [];
+        if (track) track.replaceChildren();
+        if (status) status.textContent = 'The news feed is temporarily unavailable. Please try again later.';
+        if (dateStamp) dateStamp.textContent = 'Updates unavailable';
+    } finally {
+        window.clearTimeout(timeoutId);
+        if (refreshButton) { refreshButton.disabled = false; refreshButton.removeAttribute('aria-busy'); }
+    }
+}
+
+function renderSafetyNewsItems() {
+    const track = document.getElementById('newsTickerTrack');
+    const status = document.getElementById('newsFeedStatus');
     if (!track) return;
-
-    if (dateStamp) dateStamp.innerText = `${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} Active`;
-
-    const activeNews = getOrInitNewsDatabase();
-    let cardsHTML = '';
-    [...activeNews, ...activeNews].forEach((item) => {
-        cardsHTML += `
-            <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="news-card-link">
-                <div class="news-item">
-                    <div class="news-card-top"><span class="news-branch-tag">${item.branch}</span><span class="news-time">🚨 ${formatNewsAge(item.timestamp, item.time)}</span></div>
-                    <h4 class="news-headline">${item.headline}</h4>
-                    <p class="news-desc">${item.cause}</p>
-                    <div class="news-card-footer"><span class="news-location">📍 ${item.place}</span><span class="news-source">Source: ${item.source} ↗</span></div>
-                </div>
-            </a>
-        `;
+    const selectedCategory = document.getElementById('newsCategoryFilter')?.value || 'all';
+    const query = (document.getElementById('newsSearch')?.value || '').trim().toLocaleLowerCase();
+    const visibleItems = safetyNewsItems.filter(item => {
+        const categoryMatches = selectedCategory === 'all' || item.category === selectedCategory;
+        const textMatches = !query || `${item.title} ${item.publisher} ${item.summary || ''}`.toLocaleLowerCase().includes(query);
+        return categoryMatches && textMatches;
     });
-    track.innerHTML = cardsHTML;
+
+    track.replaceChildren();
+    if (!visibleItems.length) {
+        if (status) status.textContent = safetyNewsItems.length ? 'No stories match those filters.' : 'No recent stories are available right now.';
+        return;
+    }
+    visibleItems.forEach(item => {
+        const article = document.createElement('article');
+        article.className = 'news-item';
+        const top = document.createElement('div');
+        top.className = 'news-card-top';
+        const category = document.createElement('span');
+        category.className = 'news-branch-tag';
+        category.textContent = item.category;
+        const published = document.createElement('time');
+        published.className = 'news-time';
+        const publishedDate = new Date(item.publishedAt);
+        published.dateTime = Number.isNaN(publishedDate.getTime()) ? '' : publishedDate.toISOString();
+        published.textContent = Number.isNaN(publishedDate.getTime()) ? 'Recently published' : publishedDate.toLocaleDateString([], { dateStyle: 'medium' });
+        top.append(category, published);
+        const title = document.createElement('h3');
+        title.className = 'news-headline';
+        title.textContent = item.title;
+        article.append(top, title);
+        if (item.summary) {
+            const summary = document.createElement('p');
+            summary.className = 'news-desc';
+            summary.textContent = item.summary;
+            article.append(summary);
+        }
+        const footer = document.createElement('div');
+        footer.className = 'news-card-footer';
+        const publisher = document.createElement('span');
+        publisher.className = 'news-source';
+        publisher.textContent = item.publisher;
+        const sourceLink = document.createElement('a');
+        sourceLink.className = 'news-original-link';
+        sourceLink.href = isSafeNewsUrl(item.sourceUrl);
+        sourceLink.target = '_blank';
+        sourceLink.rel = 'noopener noreferrer';
+        sourceLink.textContent = 'Original story ↗';
+        footer.append(publisher, sourceLink);
+        article.append(footer);
+        track.append(article);
+    });
+    if (status) status.textContent = `${visibleItems.length} recent ${visibleItems.length === 1 ? 'story' : 'stories'}`;
 }
 
 // =========================================================
@@ -378,18 +541,19 @@ window.handleFeedbackSubmit = async function(event) {
     const statusEl = document.getElementById('fbStatus');
 
     if (rating === "0") { statusEl.style.color = "var(--accent-red)"; statusEl.innerText = "Please provide a star rating."; return; }
-    if (!validateEmailAlgorithm(email)) { statusEl.style.color = "var(--accent-red)"; statusEl.innerText = "Please enter a genuine, active email address."; return; }
+    if (!validateEmailAlgorithm(email)) { statusEl.style.color = "var(--accent-red)"; statusEl.innerText = "Please enter a valid email address format."; return; }
 
     statusEl.style.color = "var(--text-muted)";
     statusEl.innerText = "Submitting feedback...";
     
     try {
-        const response = await fetch('https://safe-sphere-backend-v6sg.onrender.com/api/feedback', {
+        const response = await fetch(`${API_BASE_URL}/api/feedback`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, email, rating, text })
         });
 
+        if (!response.ok) throw new Error(`Feedback request failed (${response.status})`);
         const data = await response.json();
         if(data.success) {
             renderFeedbacksFromServer(data.feedbacks);
@@ -419,9 +583,10 @@ async function renderFeedbacks() {
     if (!feedContainer) return;
 
     try {
-        const response = await fetch('https://safe-sphere-backend-v6sg.onrender.com/api/feedbacks');
+        const response = await fetch(`${API_BASE_URL}/api/feedbacks`);
+        if (!response.ok) throw new Error(`Feedback request failed (${response.status})`);
         const feedbacks = await response.json();
-        renderFeedbacksFromServer(feedbacks);
+        renderFeedbacksFromServer(Array.isArray(feedbacks) ? feedbacks : []);
     } catch (error) {
         console.error("Failed to load feedbacks from server");
     }
@@ -432,14 +597,18 @@ function renderFeedbacksFromServer(feedbacks) {
     if (!feedContainer) return;
 
     feedContainer.innerHTML = '';
-    feedbacks.forEach(fb => {
+    (Array.isArray(feedbacks) ? feedbacks : []).forEach(fb => {
         const card = document.createElement('div');
         card.className = 'fb-card';
-        card.innerHTML = `
-            <div class="fb-card-header"><span class="fb-author">${fb.name}</span><span class="fb-date">${fb.date}</span></div>
-            <div class="fb-stars">${'★'.repeat(fb.rating) + '☆'.repeat(5 - fb.rating)}</div>
-            <p class="fb-text">"${fb.text}"</p>
-        `;
+        const header = document.createElement('div');
+        header.className = 'fb-card-header';
+        const author = document.createElement('span'); author.className = 'fb-author'; author.textContent = fb.name || 'Visitor';
+        const date = document.createElement('span'); date.className = 'fb-date'; date.textContent = fb.date || '';
+        header.append(author, date);
+        const rating = Math.min(5, Math.max(0, Number.parseInt(fb.rating, 10) || 0));
+        const stars = document.createElement('div'); stars.className = 'fb-stars'; stars.textContent = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+        const text = document.createElement('p'); text.className = 'fb-text'; text.textContent = `“${fb.text || ''}”`;
+        card.append(header, stars, text);
         feedContainer.appendChild(card);
     });
 }
@@ -478,7 +647,7 @@ window.startQuiz = async function(topicCode) {
     window.scrollTo(0,0);
 
     try {
-        const response = await fetch('https://safe-sphere-backend-v6sg.onrender.com/api/generate-quiz', {
+        const response = await fetch(`${API_BASE_URL}/api/generate-quiz`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ topic: fullTopicName })
@@ -486,12 +655,12 @@ window.startQuiz = async function(topicCode) {
 
         const data = await response.json();
         
-        if (data.error || !Array.isArray(data)) {
+        if (data.error || !Array.isArray(data) || data.length !== 10 || data.some(q => !q || typeof q.q !== 'string' || !Array.isArray(q.options) || q.options.length < 2 || !Number.isInteger(Number(q.ans)) || Number(q.ans) < 0 || Number(q.ans) >= q.options.length)) {
             throw new Error("Invalid response format");
         }
 
-        window.currentQuestions = data;
-        window.userAnswers = new Array(10).fill(null);
+        window.currentQuestions = data.map(question => ({ ...question, ans: Number(question.ans) }));
+        window.userAnswers = new Array(data.length).fill(null);
 
         questionsContainer.innerHTML = '';
         window.currentQuestions.forEach((qObj, index) => {
@@ -499,9 +668,9 @@ window.startQuiz = async function(topicCode) {
             block.className = 'question-block';
             let optionsHTML = '';
             qObj.options.forEach((opt, optIndex) => {
-                optionsHTML += `<label class="option-label"><input type="radio" name="q${index}" value="${optIndex}" onchange="recordAnswer(${index}, ${optIndex})">${opt}</label>`;
+                optionsHTML += `<label class="option-label"><input type="radio" name="q${index}" value="${optIndex}" onchange="recordAnswer(${index}, ${optIndex})">${escapeHTML(opt)}</label>`;
             });
-            block.innerHTML = `<h4>${index + 1}. ${qObj.q}</h4><div class="options-wrapper">${optionsHTML}</div>`;
+            block.innerHTML = `<h4>${index + 1}. ${escapeHTML(qObj.q)}</h4><div class="options-wrapper">${optionsHTML}</div>`;
             questionsContainer.appendChild(block);
         });
 
@@ -585,17 +754,16 @@ async function sendSafeBotMessage() {
     scrollToChatBottom();
 
     try {
-        const response = await fetch('https://safe-sphere-backend-v6sg.onrender.com/api/chat', {
+        const response = await fetch(`${API_BASE_URL}/api/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ message: message })
         });
         
+        if (!response.ok) throw new Error(`SafeBot request failed (${response.status})`);
         const data = await response.json();
         if(typingEl) typingEl.style.display = 'none';
-        
-        let formattedReply = data.reply.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        addChatMessage(formattedReply, 'bot');
+        addChatMessage(typeof data.reply === 'string' ? data.reply : 'I could not read the response. Please try again.', 'bot');
 
     } catch (error) {
         if(typingEl) typingEl.style.display = 'none';
@@ -609,7 +777,7 @@ function addChatMessage(text, sender) {
     
     const msgDiv = document.createElement('div');
     msgDiv.className = sender === 'user' ? 'user-msg' : 'bot-msg';
-    msgDiv.innerHTML = text;
+    msgDiv.textContent = text;
     
     const typingEl = document.getElementById('safebotTyping');
     messagesContainer.insertBefore(msgDiv, typingEl);

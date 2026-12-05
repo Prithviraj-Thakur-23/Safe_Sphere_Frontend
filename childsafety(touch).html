@@ -8,7 +8,7 @@
     <!-- INSTANT THEME PRE-LOADER -->
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || localStorage.getItem('theme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || localStorage.getItem('theme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         })();
     </script>
@@ -455,6 +455,8 @@
             .phone-btn { width: 100%; justify-content: center; }
         }
     </style>
+    <link rel="stylesheet" href="professional-theme.css">
+    <script src="sitewide-ui.js" defer></script>
 </head>
 <body>
 
@@ -635,7 +637,7 @@
         });
 
         window.addEventListener('focus', () => {
-            const currentTheme = localStorage.getItem('safeSphereTheme') || localStorage.getItem('theme') || 'dark';
+            const currentTheme = localStorage.getItem('safeSphereTheme') || localStorage.getItem('theme') || 'navy';
             document.documentElement.setAttribute('data-theme', currentTheme);
         });
     </script>

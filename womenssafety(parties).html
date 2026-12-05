@@ -8,7 +8,7 @@
     <!-- 1. INSTANT THEME PRE-LOADER (Syncs instantly with index.html) -->
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || localStorage.getItem('theme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || localStorage.getItem('theme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         })();
     </script>
@@ -463,6 +463,8 @@
             .phone-btn { width: 100%; justify-content: center; }
         }
     </style>
+    <link rel="stylesheet" href="professional-theme.css">
+    <script src="sitewide-ui.js" defer></script>
 </head>
 <body>
 
@@ -624,7 +626,7 @@
             </div>
             <div class="helpline-numbers">
                 <a href="tel:112" class="phone-btn">📞 National Emergency: 112</a>
-                <a href="tel:1091" class="phone-btn">📞 Women Helpline: 1091</a>
+                <a href="tel:181" class="phone-btn">📞 Women Helpline: 181</a>
                 <a href="tel:181" class="phone-btn">📞 Women Distress: 181</a>
             </div>
         </div>
@@ -654,7 +656,7 @@
 
         // Re-check when window regains focus
         window.addEventListener('focus', () => {
-            const currentTheme = localStorage.getItem('safeSphereTheme') || localStorage.getItem('theme') || 'dark';
+            const currentTheme = localStorage.getItem('safeSphereTheme') || localStorage.getItem('theme') || 'navy';
             document.documentElement.setAttribute('data-theme', currentTheme);
         });
     </script>

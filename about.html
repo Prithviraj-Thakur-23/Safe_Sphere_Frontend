@@ -6,6 +6,8 @@
     <title>Safe Sphere - About Us</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="professional-theme.css">
+    <script src="sitewide-ui.js" defer></script>
 </head>
 <body>
 
@@ -96,6 +98,7 @@
                     <label for="themeSelect" class="theme-label">🎨 Appearance</label>
                     <div class="select-wrapper">
                         <select id="themeSelect" class="theme-dropdown" onchange="changeTheme(this.value)">
+                            <option value="navy">Navy &amp; Mint</option>
                             <option value="emerald">Emerald Green</option>
                             <option value="dark">Dark Mode</option>
                             <option value="purple">Royal Purple</option>
@@ -130,72 +133,57 @@
 
                 <div class="team-grid">
                     <div class="team-card">
-                        <video controls poster="safe-sphere-logo.png">
-                            <source src="member1.mp4" type="video/mp4">
-                            Your browser does not support video playback.
-                        </video>
+                        <div class="team-avatar" aria-hidden="true">NT</div>
                         <h3>Niraj Raghunath Taywade</h3>
                         <span>Team Leader</span>
                         <p>Project coordination, team management and development.</p>
                     </div>
 
                     <div class="team-card">
-                        <video controls poster="safe-sphere-logo.png">
-                            <source src="member2.mp4" type="video/mp4">
-                        </video>
+                        <div class="team-avatar" aria-hidden="true">PT</div>
                         <h3>Prithviraj Rajesh Thakur</h3>
                         <span>Overall Project Coordinator</span>
                         <p>Project coordination, overall planning and development.</p>
                     </div>
 
                     <div class="team-card">
-                        <video controls poster="safe-sphere-logo.png">
-                            <source src="member3.mp4" type="video/mp4">
-                        </video>
+                        <div class="team-avatar" aria-hidden="true">RT</div>
                         <h3>Rohit Vinay Tidke</h3>
                         <span>Website Management</span>
                         <p>Website structure, content management and development.</p>
                     </div>
 
                     <div class="team-card">
-                        <video controls poster="safe-sphere-logo.png">
-                            <source src="member4.mp4" type="video/mp4">
-                        </video>
+                        <div class="team-avatar" aria-hidden="true">PJ</div>
                         <h3>Pranav Prashant Jadhav</h3>
                         <span>Discipline Coordinator</span>
                         <p>Team discipline, task coordination and progress tracking.</p>
                     </div>
 
                     <div class="team-card">
-                        <video controls poster="safe-sphere-logo.png">
-                            <source src="member5.mp4" type="video/mp4">
-                        </video>
+                        <div class="team-avatar" aria-hidden="true">YR</div>
                         <h3>Yogesh Darbarsingh Rathod</h3>
                         <span>Frontend Management</span>
                         <p>Frontend design and user interface development.</p>
                     </div>
 
                     <div class="team-card">
-                        <video controls poster="safe-sphere-logo.png">
-                            <source src="member6.mp4" type="video/mp4">
-                        </video>
+                        <div class="team-avatar" aria-hidden="true">SR</div>
                         <h3>Shantanu Vinod Rahate</h3>
                         <span>Information Verification</span>
                         <p>Information checking and content accuracy.</p>
                     </div>
 
                     <div class="team-card">
-                        <video controls poster="safe-sphere-logo.png">
-                            <source src="member7.mp4" type="video/mp4">
-                        </video>
+                        <div class="team-avatar" aria-hidden="true">YC</div>
                         <h3>Yash Ajaysingh Chauhan</h3>
                         <span>Photography & Video Editing</span>
                         <p>Project & survey photography, video recording and editing.</p>
                     </div>
 
                     <div class="group-photo-card">
-                        <img src="group-photo.jpeg" alt="SafeSphere Team">
-                        <div class="group-photo-overlay">
+                        <div class="team-photo-placeholder" role="img" aria-label="SafeSphere team graphic">
+                            <span aria-hidden="true">🛡️</span>
                             <h3>Team SafeSphere</h3>
                             <p>Working together for a safer community</p>
                         </div>

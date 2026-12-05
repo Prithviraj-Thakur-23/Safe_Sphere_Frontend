@@ -6,6 +6,8 @@
     <title>Safe Sphere - Help & User Guide</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="professional-theme.css">
+    <script src="sitewide-ui.js" defer></script>
 </head>
 <body>
 
@@ -96,6 +98,7 @@
                     <label for="themeSelect" class="theme-label">🎨 Appearance</label>
                     <div class="select-wrapper">
                         <select id="themeSelect" class="theme-dropdown" onchange="changeTheme(this.value)">
+                            <option value="navy">Navy &amp; Mint</option>
                             <option value="emerald">Emerald Green</option>
                             <option value="dark">Dark Mode</option>
                             <option value="purple">Royal Purple</option>
@@ -112,44 +115,44 @@
                 <h1 class="notranslate">How to Use SafeSphere</h1>
                 <p class="about-tagline">Your Complete Guide to Navigating Our Safety Tools</p>
                 <p class="about-description">
-                    SafeSphere is packed with interactive tools, AI-powered scanners, and critical emergency resources. Use this guide to understand exactly how each feature works and how to get the most out of our platform.
+                    SafeSphere provides safety guides, emergency contact links, quizzes, feedback, and automated scanning tools. Some features depend on the separate Safe Sphere backend being available.
                 </p>
             </section>
 
             <section class="about-box">
                 <h2>🛡️ 1. The AI Threat Scanner (Home Page)</h2>
-                <p>Located on the Home page, our flagship feature uses backend neural analyzers and forensic inspection to protect you from digital threats.</p>
+                <p>The Home page can send text or selected media to the configured Safe Sphere backend for automated analysis. A result is an estimate, can be wrong, and is not proof that content is safe or unsafe. Do not submit passwords, OTPs, or private information.</p>
                 <ul style="padding-left: 1.5rem; color: var(--text-muted); line-height: 1.8; margin-top: 10px;">
-                    <li><strong>Email Phishing & Forensics:</strong> Paste suspicious email text or raw `.eml` headers. The engine parses SPF, DKIM, and DMARC alignments, extracts the originating public IP address, and queries geolocation databases to detect VPN or proxy masking.</li>
-                    <li><strong>Image/Video Deepfake Tab:</strong> Upload an image or video to analyze compression artifacts and generative neural noise indicative of synthetic generation.</li>
-                    <li><strong>AI Voice Clone Tab:</strong> Upload audio clips to scan acoustic spectra for vocoder anomalies and voice synthesis signatures.</li>
+                    <li><strong>Email scan:</strong> Paste message text or headers, then choose Run Security Scan.</li>
+                    <li><strong>Media and voice scans:</strong> Choose a supported image/video or audio file. The browser sends the selected file to the backend.</li>
+                    <li><strong>Privacy:</strong> Review the backend's privacy policy before sending sensitive material. The front end cannot confirm how long the server retains uploaded data.</li>
                 </ul>
             </section>
      
             <section class="about-box">
                 <h2>🚨 2. Emergency Contacts & Official Portals</h2>
-                <p>When you are in immediate danger or need to report a crime, SafeSphere provides instant routing to verified official services.</p>
+                <p>Use 112 for immediate emergencies in India. The Women Helpline 181 is available in most states and union territories; availability can vary. Use official portals for reports and follow their current instructions.</p>
                 <ul style="padding-left: 1.5rem; color: var(--text-muted); line-height: 1.8; margin-top: 10px;">
-                    <li><strong>One-Tap Calling:</strong> The Emergency Contacts card lists primary Indian helplines (1930 for Cyber Crime, 112 for Police, 1091 for Women, 1098 for Child Helpline). Tapping the 📞 icon immediately triggers dialing on mobile devices.</li>
+                    <li><strong>Calling:</strong> Tap a phone icon to open your device's calling app with the number. Calling may not be supported on desktop browsers. 1930 is for reporting cyber financial fraud; 1098 is the Child Helpline.</li>
                     <li><strong>Register Complaints:</strong> Click any official portal card (Cyber Crime, NCW, PENCIL, Consumer Helpline) to review procedural steps before navigating to the government portal.</li>
                 </ul>
             </section>
 
             <section class="about-box">
-                <h2>📰 3. Live Daily Crime Alerts</h2>
-                <p>The right sidebar features a time-calculated feed providing case studies of recent incidents caused by safety lapses.</p>
+                <h2>📰 3. Safety News</h2>
+                <p>The Home page requests recent stories from the Safe Sphere backend. Filter by safety topic, search headlines and publishers, and open the original article from each publisher.</p>
                 <ul style="padding-left: 1.5rem; color: var(--text-muted); line-height: 1.8; margin-top: 10px;">
-                    <li><strong>Automatic Expiration:</strong> Incidents are actively measured against system time and purged after 72 hours.</li>
-                    <li><strong>Direct References:</strong> Every card provides verified publication citations and external links to read complete advisories.</li>
+                    <li>The backend gathers headlines from official Indian sources and refreshes its cache within six hours when the service is active. The page also checks on open, by request, and every 24 hours while it stays open.</li>
+                    <li>Stories are dated, filtered by safety topic, and link to their publisher’s original page. A topic may have no recent matching coverage. If all sources are unavailable, the site shows an unavailable message instead of invented stories.</li>
                 </ul>
             </section>
 
             <section class="about-box">
                 <h2>📝 4. Quizzes & Feedback</h2>
-                <p>Interactive education and verified user reviews maintain community accountability.</p>
+                <p>Interactive quizzes and feedback are handled through the configured backend.</p>
                 <ul style="padding-left: 1.5rem; color: var(--text-muted); line-height: 1.8; margin-top: 10px;">
-                    <li><strong>AI Dynamic Quizzes:</strong> Selecting any topic automatically prompts Google Gemini to write 10 fresh, practical multiple-choice questions on demand.</li>
-                    <li><strong>Community Feedback:</strong> Users can post feedback, with an automated check blocking disposable email providers.</li>
+                    <li><strong>Quizzes:</strong> Selecting a topic requests 10 multiple-choice questions from the backend. The quiz is unavailable if the service is offline or returns an invalid response.</li>
+                    <li><strong>Feedback:</strong> Feedback is submitted to the backend. The front end performs basic email format checks; it cannot verify that an email address is active.</li>
                 </ul>
             </section>
 
@@ -168,8 +171,8 @@
                 <h2>🌐 6. Accessibility Tools</h2>
                 <p>SafeSphere accommodates multilingual access and viewing preferences across all devices.</p>
                 <ul style="padding-left: 1.5rem; color: var(--text-muted); line-height: 1.8; margin-top: 10px;">
-                    <li><strong>Language Translation:</strong> Use the language dropdown (🌐 ENG) to switch entire pages to Hindi or Marathi while keeping the SafeSphere brand intact.</li>
-                    <li><strong>Theme Switcher:</strong> Switch between Emerald Green, Dark Mode, and Royal Purple. Choices persist across your session.</li>
+                    <li><strong>Language Translation:</strong> Use the language dropdown (🌐 ENG) to request Hindi or Marathi translation through Google Translate. Translation may not be available if that service fails to load.</li>
+                    <li><strong>Theme Switcher:</strong> Switch between Emerald Green, Dark Mode, and Royal Purple. Your choice is saved in this browser.</li>
                 </ul>
             </section>
 
@@ -177,14 +180,14 @@
 
         <aside class="right-sidebar about-right-sidebar">
             <div class="news-sidebar-header">
-                <div class="live-badge"><span class="live-dot"></span> HELP CENTER</div>
+                <div class="safety-badge">HELP CENTER</div>
             </div>
             
             <div class="news-ticker-wrapper" style="margin-top: 1rem;">
                 <div class="news-ticker-track">
                     <div class="news-item">
                         <span class="news-time">FAQ</span>
-                        Is the AI Scanner private? Yes, files are deleted from the server immediately after scanning.
+                        Is the scanner private? Selected content is sent to the backend. Check its privacy policy; this page cannot confirm server retention.
                     </div>
                     <div class="news-item">
                         <span class="news-time">SUPPORT</span>
@@ -192,11 +195,11 @@
                     </div>
                     <div class="news-item">
                         <span class="news-time">MOBILE</span>
-                        SafeSphere is fully optimized for smartphones and tablets.
+                        The main dashboard adapts to smaller screens; some older topic pages may still need layout improvements.
                     </div>
                     <div class="news-item">
                         <span class="news-time">FAQ</span>
-                        Is the AI Scanner private? Yes, files are deleted from the server immediately after scanning.
+                        Is the scanner private? Selected content is sent to the backend. Check its privacy policy; this page cannot confirm server retention.
                     </div>
                     <div class="news-item">
                         <span class="news-time">SUPPORT</span>
@@ -204,7 +207,7 @@
                     </div>
                     <div class="news-item">
                         <span class="news-time">MOBILE</span>
-                        SafeSphere is fully optimized for smartphones and tablets.
+                        The main dashboard adapts to smaller screens; some older topic pages may still need layout improvements.
                     </div>
                 </div>
             </div>

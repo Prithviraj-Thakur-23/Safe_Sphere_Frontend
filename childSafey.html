@@ -8,7 +8,7 @@
     <!-- INSTANT THEME PRE-LOADER -->
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         })();
     </script>
@@ -347,6 +347,8 @@
             .helpline-card { flex-direction: column; align-items: flex-start; }
         }
     </style>
+    <link rel="stylesheet" href="professional-theme.css">
+    <script src="sitewide-ui.js" defer></script>
 </head>
 <body>
 
@@ -515,7 +517,7 @@
     <script>
         // 1. Theme Application & Storage Sync
         function applySavedTheme() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         }
         document.addEventListener('DOMContentLoaded', applySavedTheme);

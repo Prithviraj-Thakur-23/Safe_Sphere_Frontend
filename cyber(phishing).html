@@ -8,7 +8,7 @@
     <!-- INSTANT THEME PRE-LOADER -->
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         })();
     </script>
@@ -566,6 +566,8 @@
             .emergency-banner { flex-direction: column; align-items: flex-start; }
         }
     </style>
+    <link rel="stylesheet" href="professional-theme.css">
+    <script src="sitewide-ui.js" defer></script>
 </head>
 <body>
 
@@ -815,7 +817,7 @@
     <script>
         // Apply local storage theme
         function applySavedTheme() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         }
 

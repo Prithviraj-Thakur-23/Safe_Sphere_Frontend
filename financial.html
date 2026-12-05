@@ -8,7 +8,7 @@
     <!-- INSTANT THEME PRE-LOADER -->
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         })();
     </script>
@@ -415,6 +415,8 @@
             .info-grid { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="professional-theme.css">
+    <script src="sitewide-ui.js" defer></script>
 </head>
 <body>
 
@@ -530,7 +532,7 @@
 
         // Theme management
         function applySavedTheme() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         }
 

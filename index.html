@@ -30,6 +30,8 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="professional-theme.css">
+    <script src="sitewide-ui.js" defer></script>
 </head>
 <body>
 
@@ -96,6 +98,7 @@
                     <label for="themeSelect" class="theme-label">🎨 Appearance</label>
                     <div class="select-wrapper">
                         <select id="themeSelect" class="theme-dropdown" onchange="changeTheme(this.value)">
+                            <option value="navy">Navy &amp; Mint</option>
                             <option value="emerald">Emerald Green</option>
                             <option value="dark">Dark Mode</option>
                             <option value="purple">Royal Purple</option>
@@ -106,40 +109,73 @@
         </aside>
 
         <main class="main-content">
+            <section class="dashboard-intro" aria-labelledby="dashboard-title">
+                <p class="eyebrow">SAFETY, SIMPLIFIED</p>
+                <h1 id="dashboard-title">Know more. Stay safer.</h1>
+                <p>Clear guidance for digital, financial, personal, women’s, and child safety.</p>
+                <a class="intro-action" href="#guideFinderTitle">Explore safety guides <span aria-hidden="true">→</span></a>
+            </section>
             
             <div class="ai-carousel-wrapper">
-                <div class="carousel-track" id="aiCarousel" tabindex="0">
+                <div class="carousel-track" id="aiCarousel" tabindex="0" role="region" aria-label="Safe Sphere safety images" aria-roledescription="carousel">
                     <!-- Slide 1 -->
                     <div class="carousel-card">
-                        <img src="slide1.jpg" alt="Security Slide 1" class="bg-img">
+                        <img src="assets/safety-child.webp" alt="A student sees a threatening warning on a laptop while studying at home" class="bg-img" width="1200" height="670" fetchpriority="high">
                         <div class="carousel-overlay"></div>
                     </div>
                     <!-- Slide 2 -->
                     <div class="carousel-card">
-                        <img src="slide2.jpg" alt="Security Slide 2" class="bg-img">
+                        <img src="assets/safety-personal.webp" alt="A commuter speaks on a phone in a crowded railway station, illustrating the risk of sharing personal details in public" class="bg-img" width="1200" height="670" loading="lazy" decoding="async">
                         <div class="carousel-overlay"></div>
                     </div>
                     <!-- Slide 3 -->
                     <div class="carousel-card">
-                        <img src="slide3.jpg" alt="Security Slide 3" class="bg-img">
+                        <img src="assets/safety-women.webp" alt="A woman holds her phone while walking on a street after dark" class="bg-img" width="1200" height="670" loading="lazy" decoding="async">
                         <div class="carousel-overlay"></div>
                     </div>
                     <!-- Slide 4 -->
                     <div class="carousel-card">
-                        <img src="slide4.jpeg" alt="Security Slide 4" class="bg-img">
+                        <img src="assets/safety-financial.webp" alt="A man reviews a suspicious payment alert on his phone at home" class="bg-img" width="1200" height="670" loading="lazy" decoding="async">
                         <div class="carousel-overlay"></div>
                     </div>
                     <!-- Slide 5 -->
                     <div class="carousel-card">
-                        <img src="slide5.jpg" alt="Security Slide 5" class="bg-img">
+                        <img src="assets/safety-cyber.webp" alt="A woman receives a phone call requesting sensitive banking details, illustrating a social-engineering scam" class="bg-img" width="1200" height="670" loading="lazy" decoding="async">
                         <div class="carousel-overlay"></div>
                     </div>
                 </div>
+                <button class="carousel-control carousel-control-prev" id="carouselPrevious" type="button" aria-label="Previous safety image">‹</button>
+                <button class="carousel-control carousel-control-next" id="carouselNext" type="button" aria-label="Next safety image">›</button>
+                <div class="carousel-controls-bar">
+                    <div class="carousel-pagination" id="carouselPagination" role="group" aria-label="Choose a safety image"></div>
+                    <button class="carousel-auto-toggle" id="carouselAutoToggle" type="button" aria-pressed="false">Pause rotation</button>
+                </div>
             </div>
+
+            <section class="guide-finder" aria-labelledby="guideFinderTitle">
+                <div class="guide-finder-heading">
+                    <div>
+                        <p class="eyebrow">EXPLORE THE LIBRARY</p>
+                        <h2 id="guideFinderTitle">Find the right safety guide</h2>
+                    </div>
+                    <label class="visually-hidden" for="guideSearch">Search safety categories</label>
+                    <input id="guideSearch" class="guide-search" type="search" placeholder="Try phishing, travel, UPI…">
+                </div>
+                <div class="safety-category-grid" id="safetyCategoryGrid">
+                    <a class="safety-category-card" data-search="cyber security cybersecurity phishing otp deepfake malware scams" href="cybersecurity.html"><span>🛡️</span><strong>Cyber security</strong><small>Spot scams and protect your accounts</small></a>
+                    <a class="safety-category-card" data-search="child children school bullying stranger online" href="childSafey.html"><span>🧸</span><strong>Child safety</strong><small>Practical guidance for children and caregivers</small></a>
+                    <a class="safety-category-card" data-search="personal travel transport fire accident crowd walking" href="personal.html"><span>🚶</span><strong>Personal safety</strong><small>Prepare for everyday situations</small></a>
+                    <a class="safety-category-card" data-search="women workplace street parties travel emergency" href="womenssafety.html"><span>🌿</span><strong>Women’s safety</strong><small>Find support and situation-based guides</small></a>
+                    <a class="safety-category-card" data-search="digital privacy password location social media cyberbullying" href="digital.html"><span>🔐</span><strong>Digital safety</strong><small>Build safer habits online</small></a>
+                    <a class="safety-category-card" data-search="financial money banking atm card fraud upi investment" href="financial.html"><span>💳</span><strong>Financial safety</strong><small>Recognize payment and banking fraud</small></a>
+                </div>
+                <p class="guide-search-status" id="guideSearchStatus" role="status" aria-live="polite"></p>
+            </section>
 
             <div class="bottom-split">
                 <div class="emergency-box">
                     <h2>🚨 Emergency Contacts</h2>
+                    <p class="emergency-note">India: call 112 for emergencies. Women Helpline 181 availability varies by state.</p>
                     <div class="scrolling-numbers-container">
                         <div class="scrolling-track">
                             <div class="number-card">
@@ -148,35 +184,35 @@
                                     <div class="phone">1930</div>
                                 </div>
                                 <!-- Updated to callbtn class -->
-                                <a href="tel:1930" class="callbtn">📞</a>
+                                <a href="tel:1930" class="call-icon-btn" aria-label="Call National Cyber Crime helpline 1930" title="Call 1930">📞</a>
                             </div>
                             <div class="number-card">
                                 <div class="number-info">
                                     <h4>Women Helpline</h4>
-                                    <div class="phone">1091</div>
+                                    <div class="phone">181</div>
                                 </div>
-                                <a href="tel:1091" class="callbtn">📞</a>
+                                <a href="tel:181" class="call-icon-btn" aria-label="Call Women Helpline 181" title="Call 181">📞</a>
                             </div>
                             <div class="number-card">
                                 <div class="number-info">
                                     <h4>Child Helpline</h4>
                                     <div class="phone">1098</div>
                                 </div>
-                                <a href="tel:1098" class="callbtn">📞</a>
+                                <a href="tel:1098" class="call-icon-btn" aria-label="Call Child Helpline 1098" title="Call 1098">📞</a>
                             </div>
                             <div class="number-card">
                                 <div class="number-info">
                                     <h4>Police Control Room</h4>
                                     <div class="phone">112</div>
                                 </div>
-                                <a href="tel:112" class="callbtn">📞</a>
+                                <a href="tel:112" class="call-icon-btn" aria-label="Call emergency services 112" title="Call 112">📞</a>
                             </div>
                             <div class="number-card">
                                 <div class="number-info">
-                                    <h4>Ambulance</h4>
+                                    <h4>Ambulance (108 where available)</h4>
                                     <div class="phone">108</div>
                                 </div>
-                                <a href="tel:108" class="callbtn">📞</a>
+                                <a href="tel:108" class="call-icon-btn" aria-label="Call ambulance 108" title="Call 108">📞</a>
                             </div>
                         </div>
                     </div>
@@ -185,34 +221,34 @@
                 <div class="complaints-box">
                     <h2 class="section-title">Register Complaints</h2>
                     <div class="complaints-grid">
-                        <div class="complaint-card" onclick="openModal('Cyber Crime Portal', 'https://cybercrime.gov.in')">
+                        <button type="button" class="complaint-card" onclick="openModal('Cyber Crime Portal', 'https://cybercrime.gov.in')">
                             <div class="complaint-icon">🛡️</div>
                             <h4>Cyber Crime</h4>
-                        </div>
-                        <div class="complaint-card" onclick="openModal('National Commission for Women', 'https://ncwapps.nic.in/')">
+                        </button>
+                        <button type="button" class="complaint-card" onclick="openModal('National Commission for Women', 'https://ncwapps.nic.in/')">
                             <div class="complaint-icon">👩🏽</div>
                             <h4>Women's Safety</h4>
-                        </div>
-                        <div class="complaint-card" onclick="openModal('PENCIL Portal', 'https://pencil.gov.in/')">
+                        </button>
+                        <button type="button" class="complaint-card" onclick="openModal('PENCIL Portal', 'https://pencil.gov.in/')">
                             <div class="complaint-icon">🧸</div>
                             <h4>Child Safety</h4>
-                        </div>
-                        <div class="complaint-card" onclick="openModal('National Consumer Helpline', 'https://consumerhelpline.gov.in/')">
+                        </button>
+                        <button type="button" class="complaint-card" onclick="openModal('National Consumer Helpline', 'https://consumerhelpline.gov.in/')">
                             <div class="complaint-icon">💳</div>
                             <h4>Financial Fraud</h4>
-                        </div>
+                        </button>
                     </div>
                 </div>
             </div>
 
             <div class="scanner-box">
                 <h2 class="section-title">🛡️ AI Threat Scanner</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Analyze suspicious emails, photos, and voice notes for deepfakes and scams using our backend neural analyzers.</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Check suspicious email text, images, video, or audio with automated analysis. Results can be wrong and should not be treated as proof. Uploaded content is sent to the Safe Sphere analysis server; remove passwords, OTPs, and private information first.</p>
                 
                 <div class="scanner-tabs">
-                    <button class="scan-tab active" id="tab-email" onclick="switchScanTab('email')">✉ Email Phishing & Forensics</button>
-                    <button class="scan-tab" id="tab-media" onclick="switchScanTab('media')">🖼️ Image/Video Deepfake</button>
-                    <button class="scan-tab" id="tab-voice" onclick="switchScanTab('voice')">🎙️ AI Voice Clone</button>
+                    <button type="button" class="scan-tab active" id="tab-email" aria-pressed="true" onclick="switchScanTab('email')">✉ Email Phishing & Forensics</button>
+                    <button type="button" class="scan-tab" id="tab-media" aria-pressed="false" onclick="switchScanTab('media')">🖼️ Image/Video Deepfake</button>
+                    <button type="button" class="scan-tab" id="tab-voice" aria-pressed="false" onclick="switchScanTab('voice')">🎙️ AI Voice Clone</button>
                 </div>
 
                 <div class="scan-body" id="body-email">
@@ -223,7 +259,7 @@
                     <div class="file-drop-area">
                         <span style="font-size: 2rem;">📸</span><br>
                         <strong>Click to Choose File</strong><br>Upload an image or video file to check for AI generation artifacts.
-                        <input type="file" style="display:none;">
+                        <input type="file" accept="image/*,video/*" aria-label="Choose an image or video to scan" style="display:none;">
                     </div>
                 </div>
 
@@ -231,7 +267,7 @@
                     <div class="file-drop-area">
                         <span style="font-size: 2rem;">🔊</span><br>
                         <strong>Click to Choose File</strong><br>Upload an audio clip to analyze spectral frequencies for voice cloning.
-                        <input type="file" style="display:none;">
+                        <input type="file" accept="audio/*" aria-label="Choose an audio file to scan" style="display:none;">
                     </div>
                 </div>
 
@@ -248,15 +284,33 @@
 
         </main>
 
-        <aside class="right-sidebar">
+        <aside class="right-sidebar" aria-labelledby="newsHeading">
             <div class="news-sidebar-header">
-                <div class="live-badge"><span class="live-dot"></span> DAILY CRIME ALERTS</div>
-                <span class="news-sub-badge" id="newsDateStamp">Live Feed</span>
+                <div class="news-heading-wrap">
+                    <p class="eyebrow">LATEST COVERAGE</p>
+                    <h2 id="newsHeading">Safety news</h2>
+                </div>
+                <span class="news-sub-badge" id="newsDateStamp">Loading updates…</span>
             </div>
-            <p class="news-helper-text">Verified incidents resulting from safety lapses. Tap to read full news.</p>
-
+            <p class="news-helper-text">Recent reporting across the safety topics in our guides. Each story links to its publisher’s original page.</p>
+            <div class="news-controls">
+                <label class="visually-hidden" for="newsCategoryFilter">Filter safety news by topic</label>
+                <select id="newsCategoryFilter" class="news-filter">
+                    <option value="all">All topics</option>
+                    <option value="Cyber Security">Cyber security</option>
+                    <option value="Child Safety">Child safety</option>
+                    <option value="Personal Safety">Personal safety</option>
+                    <option value="Women Safety">Women’s safety</option>
+                    <option value="Digital Safety">Digital safety</option>
+                    <option value="Financial Safety">Financial safety</option>
+                </select>
+                <button class="news-refresh-btn" id="refreshNewsButton" type="button" aria-label="Refresh safety news">↻</button>
+            </div>
+            <label class="visually-hidden" for="newsSearch">Search safety news</label>
+            <input class="news-search" id="newsSearch" type="search" placeholder="Search headlines or sources">
+            <p class="news-feed-status" id="newsFeedStatus" role="status" aria-live="polite">Loading the latest news…</p>
             <div class="news-ticker-wrapper">
-                <div class="news-ticker-track" id="newsTickerTrack"></div>
+                <div class="news-ticker-track news-feed-list" id="newsTickerTrack"></div>
             </div>
         </aside>
 

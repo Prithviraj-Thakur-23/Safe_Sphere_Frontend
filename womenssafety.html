@@ -8,7 +8,7 @@
     <!-- INSTANT THEME PRE-LOADER -->
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         })();
     </script>
@@ -426,6 +426,8 @@
             .threat-grid { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="professional-theme.css">
+    <script src="sitewide-ui.js" defer></script>
 </head>
 <body>
 
@@ -511,7 +513,7 @@
                     <h5>🚨 Emergency Helpline Directory</h5>
                     <div class="helpline-grid">
                         <span class="helpline-chip">📞 Emergency Services: 112</span>
-                        <span class="helpline-chip">👩 Women's Helpline: 1091</span>
+                        <span class="helpline-chip">👩 Women's Helpline: 181</span>
                         <span class="helpline-chip">🏛️ National Commission for Women: 7827170170</span>
                         <span class="helpline-chip">💻 Cybercrime Helpline: 1930</span>
                     </div>
@@ -525,7 +527,7 @@
     <script>
         // Theme Pre-loader
         function applySavedTheme() {
-            const savedTheme = localStorage.getItem('safeSphereTheme') || 'dark';
+            const savedTheme = localStorage.getItem('safeSphereTheme') || 'navy';
             document.documentElement.setAttribute('data-theme', savedTheme);
         }
 
